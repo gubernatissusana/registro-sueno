@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Registro de Sueño</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #eef2f7;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container { width: 100%; max-width: 460px; }
+
+  .header { text-align: center; margin-bottom: 1.5rem; }
+  .header .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .header h1 { font-size: 1.4rem; font-weight: 700; color: #1e293b; }
+  .header p  { font-size: 0.85rem; color: #64748b; margin-top: 0.25rem; }
+
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 2rem 1.75rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07), 0 8px 32px rgba(0,0,0,0.05);
+  }
+
+  .field { margin-bottom: 1.4rem; }
+
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 0.3rem;
+  }
+
+  .field-question {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #1e293b;
+    margin-bottom: 0.55rem;
+    line-height: 1.4;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    font-size: 1rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    background: #fff;
+  }
+  .field input.error { border-color: #f43f5e; }
+
+  .err-msg {
+    font-size: 0.78rem;
+    color: #f43f5e;
+    margin-top: 0.3rem;
+    display: none;
+  }
+  .err-msg.show { display: block; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #f1f5f9;
+    margin: 1.6rem 0;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 0.85rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary { background: #6366f1; color: #fff; }
+  .btn-primary:not(:disabled):hover { background: #4f46e5; }
+
+  .btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    margin-top: 0.75rem;
+  }
+  .btn-secondary:hover { background: #e2e8f0; }
+
+  /* Status */
+  .status {
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .status.show { display: block; }
+  .status.loading { background: #eff6ff; color: #3b82f6; }
+  .status.error   { background: #fff1f2; color: #e11d48; }
+
+  /* Success */
+  .success-screen { display: none; text-align: center; padding: 1rem 0; }
+  .success-screen.show { display: block; }
+  .success-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+  .success-title { font-size: 1.2rem; font-weight: 700; color: #1e293b; margin-bottom: 0.4rem; }
+  .success-sub { font-size: 0.88rem; color: #64748b; line-height: 1.5; }
+
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="icon">🌙</div>
+    <h1>Registro de Sueño</h1>
+    <p>Completá los datos de la noche anterior</p>
+  </div>
+
+  <div class="card">
+    <div id="form-body">
+      <div class="status" id="status"></div>
+
+      <div class="field">
+        <label>Paciente</label>
+        <p class="field-question">¿Cuál es tu nombre?</p>
+        <input type="text" id="inp-nombre" placeholder="Tu nombre completo" autocomplete="name" />
+        <p class="err-msg" id="err-nombre">Por favor ingresá tu nombre.</p>
+      </div>
+
+      <div class="field">
+        <label>Hora de acostarse</label>
+        <p class="field-question">¿A qué hora te fuiste a la cama?</p>
+        <input type="time" id="inp-hora" />
+        <p class="err-msg" id="err-hora">Por favor indicá la hora.</p>
+      </div>
+
+      <div class="field">
+        <label>Latencia de sueño</label>
+        <p class="field-question">¿Cuántos minutos tardaste en quedarte dormido/a?</p>
+        <input type="number" id="inp-latencia" placeholder="Ej: 20" min="0" max="480" />
+        <p class="err-msg" id="err-latencia">Por favor ingresá un valor válido (0 o más).</p>
+      </div>
+
+      <div class="field">
+        <label>Duración del sueño</label>
+        <p class="field-question">¿Cuántos minutos dormiste en total?</p>
+        <input type="number" id="inp-duracion" placeholder="Ej: 420" min="0" max="1000" />
+        <p class="err-msg" id="err-duracion">Por favor ingresá un valor válido (0 o más).</p>
+      </div>
+
+      <hr class="divider" />
+
+      <button class="btn btn-primary" id="btn-save" onclick="guardar()">Guardar registro</button>
+    </div>
+
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">✅</div>
+      <p class="success-title" id="success-title">¡Registro guardado!</p>
+      <p class="success-sub" id="success-sub"></p>
+      <button class="btn btn-secondary" onclick="reset()" style="margin-top:1.5rem">+ Nuevo registro</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby1AoGM-MZsnPUpEUCWENtUVpXxIRivX35eU1FJcl2xrLZH4z0GdB-taNa74rvEwi74/exec';
+
+  function validate() {
+    let ok = true;
+    const campos = [
+      { id: 'inp-nombre',   err: 'err-nombre',   test: v => v.trim().length > 0 },
+      { id: 'inp-hora',     err: 'err-hora',     test: v => v.length > 0 },
+      { id: 'inp-latencia', err: 'err-latencia', test: v => v !== '' && Number(v) >= 0 },
+      { id: 'inp-duracion', err: 'err-duracion', test: v => v !== '' && Number(v) >= 0 },
+    ];
+    campos.forEach(c => {
+      const inp = document.getElementById(c.id);
+      const err = document.getElementById(c.err);
+      const valid = c.test(inp.value);
+      inp.classList.toggle('error', !valid);
+      err.classList.toggle('show', !valid);
+      if (!valid) ok = false;
+    });
+    return ok;
+  }
+
+  function setStatus(type, msg) {
+    const el = document.getElementById('status');
+    el.className = 'status show ' + type;
+    el.textContent = msg;
+  }
+
+  function guardar() {
+    if (!validate()) return;
+
+    const nombre   = document.getElementById('inp-nombre').value.trim();
+    const hora     = document.getElementById('inp-hora').value;
+    const latencia = document.getElementById('inp-latencia').value;
+    const duracion = document.getElementById('inp-duracion').value;
+    const fecha    = new Date().toLocaleDateString('es-AR');
+
+    document.getElementById('btn-save').disabled = true;
+    setStatus('loading', '⏳ Guardando...');
+
+    const params = new URLSearchParams({ nombre, hora, latencia, duracion, fecha });
+
+    fetch(SCRIPT_URL + '?' + params.toString(), { method: 'GET', mode: 'no-cors' })
+      .then(() => {
+        document.getElementById('status').className = 'status';
+        document.getElementById('form-body').classList.add('hide');
+        const sc = document.getElementById('success-screen');
+        sc.classList.add('show');
+        document.getElementById('success-title').textContent = '¡Listo, ' + nombre + '!';
+        document.getElementById('success-sub').textContent =
+          'Tu registro del ' + fecha + ' fue guardado en Google Sheets.';
+      })
+      .catch(() => {
+        setStatus('error', '❌ Error de conexión. Verificá tu internet e intentá de nuevo.');
+        document.getElementById('btn-save').disabled = false;
+      });
+  }
+
+  function reset() {
+    ['inp-nombre','inp-hora','inp-latencia','inp-duracion'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('error');
+    });
+    ['err-nombre','err-hora','err-latencia','err-duracion'].forEach(id =>
+      document.getElementById(id).classList.remove('show')
+    );
+    document.getElementById('status').className = 'status';
+    document.getElementById('btn-save').disabled = false;
+    document.getElementById('form-body').classList.remove('hide');
+    document.getElementById('success-screen').classList.remove('show');
+  }
+
+  document.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      inp.classList.remove('error');
+      const errEl = document.getElementById('err-' + inp.id.replace('inp-', ''));
+      if (errEl) errEl.classList.remove('show');
+    });
+  });
+</script>
+</body>
+</html>
